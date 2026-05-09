@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucky Hair Studio | Praha – Holešovice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a96e;
+    --gold-light: #e8d5a3;
+    --gold-dark: #8a6a2e;
+    --ink: #0f0d0a;
+    --cream: #faf6f0;
+    --warm-grey: #6b6560;
+    --card-bg: #1a1612;
+    --accent: #d4a853;
+    --red: #c0392b;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ink);
+    color: var(--cream);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.25s, height 0.25s, opacity 0.2s;
+    opacity: 0.6;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* LOADER */
+  #loader {
+    position: fixed; inset: 0;
+    background: var(--ink);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+    animation: loaderOut 0.8s ease 2.4s forwards;
+  }
+  .loader-scissors {
+    font-size: 60px;
+    animation: spinScissors 0.6s ease-in-out infinite alternate;
+    display: block;
+    line-height: 1;
+  }
+  .loader-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 5vw, 60px);
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    animation: fadeInUp 0.6s ease 0.4s both;
+  }
+  .loader-bar-wrap {
+    width: 200px; height: 2px;
+    background: rgba(201,169,110,0.2);
+    border-radius: 2px;
+    overflow: hidden;
+    animation: fadeInUp 0.6s ease 0.6s both;
+  }
+  .loader-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+    animation: loadProgress 2s ease 0.5s forwards;
+    width: 0;
+  }
+  @keyframes loadProgress { to { width: 100%; } }
+  @keyframes spinScissors { from { transform: rotate(-15deg) scale(1); } to { transform: rotate(15deg) scale(1.1); } }
+  @keyframes loaderOut { to { opacity: 0; visibility: hidden; transform: scale(1.05); } }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 0 5%;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(12px);
+    background: rgba(15,13,10,0.7);
+    border-bottom: 1px solid rgba(201,169,110,0.1);
+    transition: background 0.3s;
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--cream); }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a {
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cream);
+    text-decoration: none;
+    opacity: 0.7;
+    transition: opacity 0.2s, color 0.2s;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+  .lang-switcher { display: flex; gap: 8px; }
+  .lang-btn {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    padding: 4px 10px;
+    border: 1px solid rgba(201,169,110,0.3);
+    border-radius: 2px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--cream);
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .lang-btn.active, .lang-btn:hover {
+    background: var(--gold);
+    color: var(--ink);
+    border-color: var(--gold);
+  }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger span { width: 24px; height: 1.5px; background: var(--cream); transition: all 0.3s; display: block; }
+  .mobile-menu {
+    display: none;
+    position: fixed; top: 72px; left: 0; right: 0;
+    background: rgba(15,13,10,0.97);
+    backdrop-filter: blur(20px);
+    z-index: 99;
+    padding: 32px 5%;
+    flex-direction: column;
+    gap: 24px;
+    border-bottom: 1px solid rgba(201,169,110,0.1);
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-size: 14px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cream);
+    text-decoration: none;
+    opacity: 0.8;
+  }
+  .mobile-menu a:hover { color: var(--gold); opacity: 1; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 100px 5% 60px;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 70% at 60% 40%, rgba(201,169,110,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 80% at 20% 80%, rgba(139,90,30,0.06) 0%, transparent 50%),
+                var(--ink);
+  }
+  .hero-grid-lines {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(201,169,110,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,169,110,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent);
+  }
+  .hero-content {
+    position: relative;
+    text-align: center;
+    max-width: 900px;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeInUp 0.8s ease 2.8s forwards;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .hero-eyebrow::before, .hero-eyebrow::after {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(52px, 10vw, 130px);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    opacity: 0;
+    animation: fadeInUp 0.9s ease 3s forwards;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+    display: block;
+  }
+  .hero-sub {
+    margin-top: 28px;
+    font-size: clamp(14px, 2vw, 17px);
+    font-weight: 300;
+    color: rgba(250,246,240,0.6);
+    letter-spacing: 0.05em;
+    max-width: 480px;
+    margin-left: auto; margin-right: auto;
+    opacity: 0;
+    animation: fadeInUp 0.8s ease 3.2s forwards;
+  }
+  .hero-cta-row {
+    margin-top: 48px;
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeInUp 0.8s ease 3.4s forwards;
+  }
+  .btn-primary {
+    padding: 16px 40px;
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .btn-primary:hover {
+    background: var(--gold-light);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(201,169,110,0.25);
+  }
+  .btn-outline {
+    padding: 15px 40px;
+    background: transparent;
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: 1px solid rgba(250,246,240,0.25);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .btn-outline:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    transform: translateY(-2px);
+  }
+  .hero-stats {
+    margin-top: 64px;
+    display: flex;
+    justify-content: center;
+    gap: clamp(24px, 5vw, 80px);
+    opacity: 0;
+    animation: fadeInUp 0.8s ease 3.6s forwards;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 5vw, 56px);
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(250,246,240,0.4);
+    margin-top: 4px;
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeInUp 0.8s ease 4s forwards;
+  }
+  .scroll-hint span {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(250,246,240,0.3);
+  }
+  .scroll-line {
+    width: 1px; height: 48px;
+    background: linear-gradient(var(--gold), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(0.7); }
+  }
+
+  /* SECTIONS */
+  section { padding: clamp(60px, 8vw, 120px) 5%; }
+  .section-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-eyebrow::after {
+    content: '';
+    width: 32px; height: 1px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 64px);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  .section-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .section-desc {
+    font-size: 15px;
+    font-weight: 300;
+    color: rgba(250,246,240,0.55);
+    line-height: 1.8;
+    max-width: 560px;
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    overflow: hidden;
+    border-top: 1px solid rgba(201,169,110,0.12);
+    border-bottom: 1px solid rgba(201,169,110,0.12);
+    padding: 14px 0;
+    background: rgba(201,169,110,0.03);
+  }
+  .marquee-track {
+    display: flex;
+    gap: 60px;
+    width: max-content;
+    animation: marqueeScroll 20s linear infinite;
+  }
+  .marquee-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    color: rgba(201,169,110,0.4);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 60px;
+  }
+  .marquee-item::after { content: '✦'; color: var(--gold); font-size: 10px; }
+  @keyframes marqueeScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ADVANTAGES */
+  #advantages { background: var(--ink); }
+  .adv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2px;
+    margin-top: 60px;
+  }
+  .adv-card {
+    background: var(--card-bg);
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+    border: 1px solid rgba(201,169,110,0.06);
+  }
+  .adv-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+  }
+  .adv-card:hover::before { transform: scaleX(1); }
+  .adv-card:hover { transform: translateY(-4px); }
+  .adv-icon {
+    font-size: 32px;
+    margin-bottom: 20px;
+    display: block;
+    filter: grayscale(0.3);
+  }
+  .adv-num {
+    position: absolute; top: 24px; right: 28px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    line-height: 1;
+    color: rgba(201,169,110,0.05);
+    font-weight: 400;
+  }
+  .adv-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+  .adv-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: rgba(250,246,240,0.5);
+    font-weight: 300;
+  }
+
+  /* SERVICES */
+  #services { position: relative; }
+  .services-intro { max-width: 620px; margin-bottom: 60px; }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .service-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(201,169,110,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    position: relative;
+    group: true;
+  }
+  .service-card:hover {
+    border-color: rgba(201,169,110,0.3);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,169,110,0.1);
+    transform: translateY(-6px);
+  }
+  .service-visual {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 64px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(201,169,110,0.05), rgba(201,169,110,0.02));
+  }
+  .service-visual::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent 50%, var(--card-bg));
+  }
+  .service-glow {
+    position: absolute; inset: 0;
+    opacity: 0;
+    transition: opacity 0.4s;
+    background: radial-gradient(ellipse at 50% 50%, rgba(201,169,110,0.12), transparent 70%);
+  }
+  .service-card:hover .service-glow { opacity: 1; }
+  .service-body { padding: 24px 28px 32px; }
+  .service-tag {
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .service-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .service-desc {
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(250,246,240,0.5);
+    font-weight: 300;
+  }
+  .service-price {
+    margin-top: 20px;
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .price-from { font-size: 10px; color: rgba(250,246,240,0.35); letter-spacing: 0.1em; }
+  .price-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+
+  /* OPENING HOURS BAND */
+  .hours-band {
+    background: linear-gradient(135deg, var(--card-bg), #211c14);
+    border: 1px solid rgba(201,169,110,0.15);
+    padding: 48px clamp(20px, 5%, 60px);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 40px;
+    align-items: center;
+    margin: 60px 5%;
+    border-radius: 2px;
+  }
+  .hours-left .section-eyebrow { margin-bottom: 8px; }
+  .hours-left h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 4vw, 42px);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .hours-left h3 em { font-style: italic; color: var(--gold); }
+  .hours-divider { width: 1px; background: rgba(201,169,110,0.15); align-self: stretch; }
+  .hours-right { display: flex; flex-direction: column; gap: 10px; }
+  .hours-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    font-size: 14px;
+  }
+  .hours-day { color: rgba(250,246,240,0.5); font-weight: 300; }
+  .hours-time { color: var(--cream); font-weight: 400; letter-spacing: 0.05em; }
+  .hours-today .hours-day, .hours-today .hours-time { color: var(--gold); }
+
+  /* CONTACT */
+  #contact { background: rgba(26,22,18,0.5); }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+    margin-top: 60px;
+  }
+  .contact-info { display: flex; flex-direction: column; gap: 28px; }
+  .contact-item { display: flex; gap: 20px; align-items: flex-start; }
+  .contact-icon {
+    width: 44px; height: 44px;
+    border: 1px solid rgba(201,169,110,0.2);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    background: rgba(201,169,110,0.03);
+  }
+  .contact-item-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .contact-item-val {
+    font-size: 15px;
+    color: var(--cream);
+    line-height: 1.5;
+  }
+  .contact-item-val a { color: var(--cream); text-decoration: none; transition: color 0.2s; }
+  .contact-item-val a:hover { color: var(--gold); }
+
+  /* MAP */
+  .map-wrap {
+    border: 1px solid rgba(201,169,110,0.12);
+    border-radius: 2px;
+    overflow: hidden;
+    height: 400px;
+    position: relative;
+  }
+  .map-wrap iframe {
+    width: 100%; height: 100%;
+    filter: grayscale(0.4) contrast(1.1);
+    border: none;
+  }
+  .map-overlay-label {
+    position: absolute; top: 20px; left: 20px;
+    background: var(--ink);
+    border: 1px solid rgba(201,169,110,0.2);
+    padding: 10px 16px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    pointer-events: none;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.15em;
+  }
+
+  /* FOOTER */
+  footer {
+    background: #080705;
+    border-top: 1px solid rgba(201,169,110,0.1);
+    padding: 40px 5%;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .footer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+  }
+  .footer-logo span { color: rgba(250,246,240,0.4); }
+  .footer-links { display: flex; gap: 24px; flex-wrap: wrap; }
+  .footer-links a {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(250,246,240,0.4);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+  .footer-bottom {
+    font-size: 11px;
+    color: rgba(250,246,240,0.2);
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+
+  /* REVEAL ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* GOLDEN LINE DIVIDER */
+  .gold-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0.2;
+    margin: 0 5%;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .hours-band { grid-template-columns: 1fr; }
+    .hours-divider { width: 80%; height: 1px; }
+  }
+  @media (max-width: 600px) {
+    .hero-stats { gap: 28px; flex-wrap: wrap; }
+    .adv-grid { grid-template-columns: 1fr; }
+    .services-grid { grid-template-columns: 1fr; }
+    .lang-switcher { display: none; }
+  }
+
+  /* HIDDEN LANG CONTENT */
+  [data-lang] { display: none; }
+  [data-lang].active-lang { display: block; }
+  span[data-lang] { display: none; }
+  span[data-lang].active-lang { display: inline; }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <span class="loader-scissors">✂</span>
+  <div class="loader-text">Lucky Hair Studio</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">LUCKY<span> HAIR</span></a>
+  <div class="nav-links">
+    <a href="#advantages" data-i18n="nav_adv">Výhody</a>
+    <a href="#services" data-i18n="nav_svc">Služby</a>
+    <a href="#contact" data-i18n="nav_contact">Kontakt</a>
+  </div>
+  <div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#advantages" onclick="toggleMenu()" data-i18n="nav_adv">Výhody</a>
+  <a href="#services" onclick="toggleMenu()" data-i18n="nav_svc">Služby</a>
+  <a href="#contact" onclick="toggleMenu()" data-i18n="nav_contact">Kontakt</a>
+  <div style="display:flex;gap:10px;margin-top:8px;">
+    <button class="lang-btn active" onclick="setLang('cs');toggleMenu()">CS</button>
+    <button class="lang-btn" onclick="setLang('en');toggleMenu()">EN</button>
+    <button class="lang-btn" onclick="setLang('de');toggleMenu()">DE</button>
+    <button class="lang-btn" onclick="setLang('ru');toggleMenu()">RU</button>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <span data-i18n="hero_eyebrow">Praha · Holešovice</span>
+    </div>
+    <h1 class="hero-title">
+      Lucky<br><em>Hair Studio</em>
+    </h1>
+    <p class="hero-sub" data-i18n="hero_sub">
+      Kadeřnictví pro ženy, muže i děti. Klasické, extravagantní a retro střihy, prodloužení vlasů, dredy a rasta copy.
+    </p>
+    <div class="hero-cta-row">
+      <a href="tel:+420721091377" class="btn-primary" data-i18n="hero_cta1">Zavolat a Rezervovat</a>
+      <a href="#services" class="btn-outline" data-i18n="hero_cta2">Naše Služby</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">10+</div>
+        <div class="stat-label" data-i18n="stat1">Let Zkušeností</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">★4.8</div>
+        <div class="stat-label" data-i18n="stat2">Google Hodnocení</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">4</div>
+        <div class="stat-label" data-i18n="stat3">Jazyky</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span data-i18n="scroll">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marqueeTrack">
+    <span class="marquee-item">STŘIHY · HAIRCUTS · HAARSCHNITTE · СТРИЖКИ</span>
+    <span class="marquee-item">BARVENÍ · COLOURING · FÄRBUNG · ОКРАСКА</span>
+    <span class="marquee-item">DREDY · DREADLOCKS · DREADLOCKS · ДРЕДЫ</span>
+    <span class="marquee-item">PRODLOUŽENÍ · EXTENSIONS · VERLÄNGERUNG · НАРАЩИВАНИЕ</span>
+    <span class="marquee-item">HOLEŠOVICE · PRAHA · PRAGUE · ПРАГА</span>
+    <span class="marquee-item">STŘIHY · HAIRCUTS · HAARSCHNITTE · СТРИЖКИ</span>
+    <span class="marquee-item">BARVENÍ · COLOURING · FÄRBUNG · ОКРАСКА</span>
+    <span class="marquee-item">DREDY · DREADLOCKS · DREADLOCKS · ДРЕДЫ</span>
+    <span class="marquee-item">PRODLOUŽENÍ · EXTENSIONS · VERLÄNGERUNG · НАРАЩИВАНИЕ</span>
+    <span class="marquee-item">HOLEŠOVICE · PRAHA · PRAGUE · ПРАГА</span>
+  </div>
+</div>
+
+<!-- ADVANTAGES -->
+<section id="advantages">
+  <div class="reveal">
+    <div class="section-eyebrow" data-i18n="adv_eyebrow">Proč my</div>
+    <h2 class="section-title"><em data-i18n="adv_title1">Vaše vlasy</em><br><span data-i18n="adv_title2">v dobrých rukou</span></h2>
+    <p class="section-desc" data-i18n="adv_desc">Jsme kadeřnický salon, který miluje rock'n'roll, rockabilly a psychobilly. Přistupujeme ke každému klientovi individuálně s nadšením a precizností.</p>
+  </div>
+  <div class="adv-grid">
+    <div class="adv-card reveal reveal-delay-1">
+      <span class="adv-num">01</span>
+      <span class="adv-icon">✂️</span>
+      <div class="adv-title" data-i18n="adv1_t">Profesionální střihy</div>
+      <div class="adv-text" data-i18n="adv1_d">Od klasiky přes retro účesy po moderní extravagantní styly. Zvládáme vše.</div>
+    </div>
+    <div class="adv-card reveal reveal-delay-2">
+      <span class="adv-num">02</span>
+      <span class="adv-icon">🎨</span>
+      <div class="adv-title" data-i18n="adv2_t">Barvení & Melír</div>
+      <div class="adv-text" data-i18n="adv2_d">Profesionální barvení vlasů prémiovými přípravky pro zdravé a zářivé barvy.</div>
+    </div>
+    <div class="adv-card reveal reveal-delay-3">
+      <span class="adv-num">03</span>
+      <span class="adv-icon">💍</span>
+      <div class="adv-title" data-i18n="adv3_t">Svatební & Výroční</div>
+      <div class="adv-text" data-i18n="adv3_d">Kompletní příprava vlasů a líčení pro svatby a jiné slavnostní příležitosti.</div>
+    </div>
+    <div class="adv-card reveal reveal-delay-4">
+      <span class="adv-num">04</span>
+      <span class="adv-icon">🌟</span>
+      <div class="adv-title" data-i18n="adv4_t">Zlatá firma</div>
+      <div class="adv-text" data-i18n="adv4_d">Vítěz soutěže Zlatá firma — ocenění za kvalitu a spokojenost zákazníků.</div>
+    </div>
+    <div class="adv-card reveal reveal-delay-1">
+      <span class="adv-num">05</span>
+      <span class="adv-icon">🌍</span>
+      <div class="adv-title" data-i18n="adv5_t">4 jazyky</div>
+      <div class="adv-text" data-i18n="adv5_d">Hovoříme česky, anglicky, německy a rusky. Přivítáme každého klienta.</div>
+    </div>
+    <div class="adv-card reveal reveal-delay-2">
+      <span class="adv-num">06</span>
+      <span class="adv-icon">🤘</span>
+      <div class="adv-title" data-i18n="adv6_t">Rock'n'Roll duch</div>
+      <div class="adv-text" data-i18n="adv6_d">Milujeme rock, rockabilly a psychobilly. Naše salón má vlastní atmosféru a charakter.</div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-divider"></div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-intro reveal">
+    <div class="section-eyebrow" data-i18n="svc_eyebrow">Naše Služby</div>
+    <h2 class="section-title"><span data-i18n="svc_title1">Kompletní</span><br><em data-i18n="svc_title2">Péče o vlasy</em></h2>
+    <p class="section-desc" data-i18n="svc_desc">Nabízíme celou škálu kadeřnických služeb pro ženy, muže i děti – od každodenních střihů až po speciální příležitosti.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-visual">
+        <div class="service-glow"></div>
+        <span style="position:relative;z-index:1">✂️</span>
+      </div>
+      <div class="service-body">
+        <div class="service-tag" data-i18n="svc_tag_all">Pro všechny</div>
+        <div class="service-name" data-i18n="svc1_n">Střih vlasů</div>
+        <div class="service-desc" data-i18n="svc1_d">Klasické i extravagantní střihy pro ženy, muže i děti. Konzultace zdarma.</div>
+        <div class="service-price">
+          <span class="price-from" data-i18n="from">od</span>
+          <span class="price-val">250 CZK</span>
+        </div>
+      </div>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-visual">
+        <div class="service-glow"></div>
+        <span style="position:relative;z-index:1">🎨</span>
+      </div>
+      <div class="service-body">
+        <div class="service-tag" data-i18n="svc_tag_women">Pro ženy</div>
+        <div class="service-name" data-i18n="svc2_n">Barvení vlasů</div>
+        <div class="service-desc" data-i18n="svc2_d">Profesionální barvení, melírování a tónování vlasů prémiovými produkty.</div>
+        <div class="service-price">
+          <span class="price-from" data-i18n="from">od</span>
+          <span class="price-val">800 CZK</span>
+        </div>
+      </div>
+    </div>
+    <div class="service-card reveal reveal-delay-3">
+      <div class="service-visual">
+        <div class="service-glow"></div>
+        <span style="position:relative;z-index:1">🔗</span>
+      </div>
+      <div class="service-body">
+        <div class="service-tag" data-i18n="svc_tag_spec">Speciální</div>
+        <div class="service-name" data-i18n="svc3_n">Dredy & Rasta Copy</div>
+        <div class="service-desc" data-i18n="svc3_d">Výroba dreadlocků a rasta copů – naše specialita pro milovníky alternativního stylu.</div>
+        <div class="service-price">
+          <span class="price-from" data-i18n="from">od</span>
+          <span class="price-val">1200 CZK</span>
+        </div>
+      </div>
+    </div>
+    <div class="service-card reveal reveal-delay-4">
+      <div class="service-visual">
+        <div class="service-glow"></div>
+        <span style="position:relative;z-index:1">💫</span>
+      </div>
+      <div class="service-body">
+        <div class="service-tag" data-i18n="svc_tag_ext">Prodloužení</div>
+        <div class="service-name" data-i18n="svc4_n">Prodloužení vlasů</div>
+        <div class="service-desc" data-i18n="svc4_d">Profesionální prodloužení vlasů metodou keratinových nebo micro ring spojů.</div>
+        <div class="service-price">
+          <span class="price-from" data-i18n="from">od</span>
+          <span class="price-val">2000 CZK</span>
+        </div>
+      </div>
+    </div>
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-visual">
+        <div class="service-glow"></div>
+        <span style="position:relative;z-index:1">👰</span>
+      </div>
+      <div class="service-body">
+        <div class="service-tag" data-i18n="svc_tag_wed">Slavnostní</div>
+        <div class="service-name" data-i18n="svc5_n">Svatební účes</div>
+        <div class="service-desc" data-i18n="svc5_d">Příprava vlasů a make-up pro váš velký den. Individuální konzultace a zkouška.</div>
+        <div class="service-price">
+          <span class="price-from" data-i18n="from">od</span>
+          <span class="price-val">1500 CZK</span>
+        </div>
+      </div>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-visual">
+        <div class="service-glow"></div>
+        <span style="position:relative;z-index:1">👦</span>
+      </div>
+      <div class="service-body">
+        <div class="service-tag" data-i18n="svc_tag_kids">Děti</div>
+        <div class="service-name" data-i18n="svc6_n">Dětský střih</div>
+        <div class="service-desc" data-i18n="svc6_d">Přátelské prostředí pro nejmenší. Trpělivý přístup a rychlý střih pro děti od 2 let.</div>
+        <div class="service-price">
+          <span class="price-from" data-i18n="from">od</span>
+          <span class="price-val">200 CZK</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OPENING HOURS BAND -->
+<div class="hours-band reveal">
+  <div class="hours-left">
+    <div class="section-eyebrow" data-i18n="hours_eyebrow">Provozní Doba</div>
+    <h3><em data-i18n="hours_title1">Každý den</em><br><span data-i18n="hours_title2">pro vás otevřeni</span></h3>
+  </div>
+  <div class="hours-divider"></div>
+  <div class="hours-right">
+    <div class="hours-row hours-today">
+      <span class="hours-day" data-i18n="h_mf">Po – Pá</span>
+      <span class="hours-time">12:00 – 19:00</span>
+    </div>
+    <div class="hours-row">
+      <span class="hours-day" data-i18n="h_sa">Sobota</span>
+      <span class="hours-time">12:00 – 19:00</span>
+    </div>
+    <div class="hours-row">
+      <span class="hours-day" data-i18n="h_su">Neděle</span>
+      <span class="hours-time">12:00 – 19:00</span>
+    </div>
+    <div style="height:1px;background:rgba(201,169,110,0.1);margin:4px 0;"></div>
+    <div class="hours-row">
+      <span class="hours-day" style="color:var(--gold);font-size:11px;letter-spacing:0.1em;" data-i18n="h_note">📞 Rezervace telefonem</span>
+    </div>
+  </div>
+</div>
+
+<div class="gold-divider"></div>
+
+<!-- CONTACT + MAP -->
+<section id="contact">
+  <div class="reveal">
+    <div class="section-eyebrow" data-i18n="cnt_eyebrow">Kontakt & Mapa</div>
+    <h2 class="section-title"><span data-i18n="cnt_title1">Najděte</span><br><em data-i18n="cnt_title2">Nás v Holešovicích</em></h2>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-info reveal">
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-item-label" data-i18n="c_addr">Adresa</div>
+          <div class="contact-item-val">Poupětova 1308/14<br>170 00 Praha, Holešovice</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="contact-item-label" data-i18n="c_phone">Telefon</div>
+          <div class="contact-item-val"><a href="tel:+420721091377">+420 721 091 377</a></div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <div class="contact-item-label" data-i18n="c_email">E-mail</div>
+          <div class="contact-item-val"><a href="mailto:luckyhairstudio@seznam.cz">luckyhairstudio@seznam.cz</a></div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🌐</div>
+        <div>
+          <div class="contact-item-label" data-i18n="c_web">Web</div>
+          <div class="contact-item-val"><a href="https://www.luckyhair.cz" target="_blank">www.luckyhair.cz</a></div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🕐</div>
+        <div>
+          <div class="contact-item-label" data-i18n="c_hours">Otevírací doba</div>
+          <div class="contact-item-val" data-i18n="c_hours_val">Po–Ne: 12:00 – 19:00</div>
+        </div>
+      </div>
+      <a href="tel:+420721091377" class="btn-primary" style="align-self:flex-start;margin-top:8px;" data-i18n="c_cta">
+        Rezervovat Termín
+      </a>
+    </div>
+    <div class="map-wrap reveal reveal-delay-2">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2559.6!2d14.448534!3d50.1065578!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b94b379e9c2a3%3A0xc266bcbb2e703b7e!2sLucky%20Hair%20Studio!5e0!3m2!1scs!2scz!4v1"
+        allowfullscreen
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        title="Lucky Hair Studio mapa">
+      </iframe>
+      <div class="map-overlay-label">LUCKY HAIR STUDIO · HOLEŠOVICE</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-logo">LUCKY<span> HAIR STUDIO</span></div>
+    <div class="footer-links">
+      <a href="#hero" data-i18n="nav_home">Domů</a>
+      <a href="#advantages" data-i18n="nav_adv">Výhody</a>
+      <a href="#services" data-i18n="nav_svc">Služby</a>
+      <a href="#contact" data-i18n="nav_contact">Kontakt</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2024 Lucky Hair Studio · Poupětova 1308/14, Praha, Holešovice · <span data-i18n="footer_note">Všechna práva vyhrazena</span>
+  </div>
+</footer>
+
+<script>
+// ─── CURSOR ───────────────────────────────────────────────────────────────────
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  cursorRing.style.left = rx + 'px'; cursorRing.style.top = ry + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a,button,.adv-card,.service-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2.5)'; cursorRing.style.transform = 'translate(-50%,-50%) scale(1.6)'; });
+  el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; cursorRing.style.transform = 'translate(-50%,-50%) scale(1)'; });
+});
+
+// ─── MOBILE MENU ─────────────────────────────────────────────────────────────
+function toggleMenu() {
+  const m = document.getElementById('mobileMenu');
+  m.classList.toggle('open');
+}
+
+// ─── SCROLL REVEAL ────────────────────────────────────────────────────────────
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// ─── TRANSLATIONS ─────────────────────────────────────────────────────────────
+const T = {
+  cs: {
+    nav_home:'Domů', nav_adv:'Výhody', nav_svc:'Služby', nav_contact:'Kontakt',
+    hero_eyebrow:'Praha · Holešovice',
+    hero_sub:'Kadeřnictví pro ženy, muže i děti. Klasické, extravagantní a retro střihy, prodloužení vlasů, dredy a rasta copy.',
+    hero_cta1:'Zavolat a Rezervovat', hero_cta2:'Naše Služby',
+    stat1:'Let Zkušeností', stat2:'Google Hodnocení', stat3:'Jazyky',
+    scroll:'Scroll',
+    adv_eyebrow:'Proč my',
+    adv_title1:'Vaše vlasy', adv_title2:'v dobrých rukou',
+    adv_desc:'Jsme kadeřnický salon, který miluje rock\'n\'roll, rockabilly a psychobilly. Přistupujeme ke každému klientovi individuálně s nadšením a precizností.',
+    adv1_t:'Profesionální střihy', adv1_d:'Od klasiky přes retro účesy po moderní extravagantní styly. Zvládáme vše.',
+    adv2_t:'Barvení & Melír', adv2_d:'Profesionální barvení vlasů prémiovými přípravky pro zdravé a zářivé barvy.',
+    adv3_t:'Svatební & Výroční', adv3_d:'Kompletní příprava vlasů a líčení pro svatby a jiné slavnostní příležitosti.',
+    adv4_t:'Zlatá firma', adv4_d:'Vítěz soutěže Zlatá firma — ocenění za kvalitu a spokojenost zákazníků.',
+    adv5_t:'4 jazyky', adv5_d:'Hovoříme česky, anglicky, německy a rusky. Přivítáme každého klienta.',
+    adv6_t:'Rock\'n\'Roll duch', adv6_d:'Milujeme rock, rockabilly a psychobilly. Naše salón má vlastní atmosféru a charakter.',
+    svc_eyebrow:'Naše Služby', svc_title1:'Kompletní', svc_title2:'Péče o vlasy',
+    svc_desc:'Nabízíme celou škálu kadeřnických služeb pro ženy, muže i děti – od každodenních střihů až po speciální příležitosti.',
+    svc_tag_all:'Pro všechny', svc_tag_women:'Pro ženy', svc_tag_spec:'Speciální',
+    svc_tag_ext:'Prodloužení', svc_tag_wed:'Slavnostní', svc_tag_kids:'Děti',
+    svc1_n:'Střih vlasů', svc1_d:'Klasické i extravagantní střihy pro ženy, muže i děti. Konzultace zdarma.',
+    svc2_n:'Barvení vlasů', svc2_d:'Profesionální barvení, melírování a tónování vlasů prémiovými produkty.',
+    svc3_n:'Dredy & Rasta Copy', svc3_d:'Výroba dreadlocků a rasta copů – naše specialita pro milovníky alternativního stylu.',
+    svc4_n:'Prodloužení vlasů', svc4_d:'Profesionální prodloužení vlasů metodou keratinových nebo micro ring spojů.',
+    svc5_n:'Svatební účes', svc5_d:'Příprava vlasů a make-up pro váš velký den. Individuální konzultace a zkouška.',
+    svc6_n:'Dětský střih', svc6_d:'Přátelské prostředí pro nejmenší. Trpělivý přístup a rychlý střih pro děti od 2 let.',
+    from:'od',
+    hours_eyebrow:'Provozní Doba', hours_title1:'Každý den', hours_title2:'pro vás otevřeni',
+    h_mf:'Po – Pá', h_sa:'Sobota', h_su:'Neděle', h_note:'📞 Rezervace telefonem',
+    cnt_eyebrow:'Kontakt & Mapa', cnt_title1:'Najděte', cnt_title2:'Nás v Holešovicích',
+    c_addr:'Adresa', c_phone:'Telefon', c_email:'E-mail', c_web:'Web', c_hours:'Otevírací doba',
+    c_hours_val:'Po–Ne: 12:00 – 19:00', c_cta:'Rezervovat Termín',
+    footer_note:'Všechna práva vyhrazena'
+  },
+  en: {
+    nav_home:'Home', nav_adv:'Why Us', nav_svc:'Services', nav_contact:'Contact',
+    hero_eyebrow:'Prague · Holešovice',
+    hero_sub:'Hair salon for women, men and children. Classic, extravagant and retro cuts, hair extensions, dreadlocks and rasta braids.',
+    hero_cta1:'Call & Book', hero_cta2:'Our Services',
+    stat1:'Years of Experience', stat2:'Google Rating', stat3:'Languages',
+    scroll:'Scroll',
+    adv_eyebrow:'Why choose us',
+    adv_title1:'Your hair', adv_title2:'in good hands',
+    adv_desc:'We are a hair salon that loves rock\'n\'roll, rockabilly and psychobilly. We approach every client individually with passion and precision.',
+    adv1_t:'Professional Cuts', adv1_d:'From classic to retro and extravagant modern styles. We can do it all.',
+    adv2_t:'Colouring & Highlights', adv2_d:'Professional hair colouring with premium products for healthy, vibrant results.',
+    adv3_t:'Wedding & Events', adv3_d:'Complete hair and makeup preparation for weddings and special occasions.',
+    adv4_t:'Award-Winning', adv4_d:'Winner of the Zlatá Firma award – recognised for quality and customer satisfaction.',
+    adv5_t:'4 Languages', adv5_d:'We speak Czech, English, German and Russian. Every client is welcome.',
+    adv6_t:'Rock\'n\'Roll Spirit', adv6_d:'We love rock, rockabilly and psychobilly. Our salon has its own unique atmosphere.',
+    svc_eyebrow:'Our Services', svc_title1:'Complete', svc_title2:'Hair Care',
+    svc_desc:'We offer a full range of hairdressing services for women, men and children – from everyday cuts to special occasions.',
+    svc_tag_all:'For all', svc_tag_women:'For women', svc_tag_spec:'Special',
+    svc_tag_ext:'Extensions', svc_tag_wed:'Bridal', svc_tag_kids:'Children',
+    svc1_n:'Haircut', svc1_d:'Classic and extravagant cuts for women, men and children. Free consultation.',
+    svc2_n:'Hair Colouring', svc2_d:'Professional colouring, highlights and toning with premium products.',
+    svc3_n:'Dreadlocks & Rasta', svc3_d:'Dreadlocks and rasta braids – our speciality for lovers of alternative style.',
+    svc4_n:'Hair Extensions', svc4_d:'Professional hair extensions using keratin bond or micro ring method.',
+    svc5_n:'Bridal Hairstyle', svc5_d:'Hair styling and make-up for your big day. Personal consultation and trial.',
+    svc6_n:'Children\'s Cut', svc6_d:'Friendly environment for the youngest clients. Patient approach from age 2.',
+    from:'from',
+    hours_eyebrow:'Opening Hours', hours_title1:'Open every', hours_title2:'day for you',
+    h_mf:'Mon – Fri', h_sa:'Saturday', h_su:'Sunday', h_note:'📞 Book by phone',
+    cnt_eyebrow:'Contact & Map', cnt_title1:'Find', cnt_title2:'Us in Holešovice',
+    c_addr:'Address', c_phone:'Phone', c_email:'E-mail', c_web:'Website', c_hours:'Opening Hours',
+    c_hours_val:'Mon–Sun: 12:00 – 19:00', c_cta:'Book an Appointment',
+    footer_note:'All rights reserved'
+  },
+  de: {
+    nav_home:'Startseite', nav_adv:'Vorteile', nav_svc:'Leistungen', nav_contact:'Kontakt',
+    hero_eyebrow:'Prag · Holešovice',
+    hero_sub:'Friseursalon für Damen, Herren und Kinder. Klassische, extravagante und Retro-Schnitte, Haarverlängerungen, Dreadlocks und Rasta-Zöpfe.',
+    hero_cta1:'Anrufen & Buchen', hero_cta2:'Unsere Leistungen',
+    stat1:'Jahre Erfahrung', stat2:'Google-Bewertung', stat3:'Sprachen',
+    scroll:'Scrollen',
+    adv_eyebrow:'Warum wir',
+    adv_title1:'Ihr Haar', adv_title2:'in guten Händen',
+    adv_desc:'Wir sind ein Friseursalon, der Rock\'n\'Roll, Rockabilly und Psychobilly liebt. Jeden Kunden behandeln wir individuell mit Leidenschaft und Präzision.',
+    adv1_t:'Professionelle Schnitte', adv1_d:'Von Klassik über Retro bis zu modernen extravaganten Styles. Wir meistern alles.',
+    adv2_t:'Färben & Strähnchen', adv2_d:'Professionelle Haarfärbung mit Premium-Produkten für gesunde, leuchtende Farben.',
+    adv3_t:'Hochzeit & Events', adv3_d:'Komplette Haarpflege und Make-up für Hochzeiten und festliche Anlässe.',
+    adv4_t:'Ausgezeichnet', adv4_d:'Gewinner des Zlatá-Firma-Preises – ausgezeichnet für Qualität und Kundenzufriedenheit.',
+    adv5_t:'4 Sprachen', adv5_d:'Wir sprechen Tschechisch, Englisch, Deutsch und Russisch. Jeder Kunde ist willkommen.',
+    adv6_t:'Rock\'n\'Roll-Geist', adv6_d:'Wir lieben Rock, Rockabilly und Psychobilly. Unser Salon hat eine einzigartige Atmosphäre.',
+    svc_eyebrow:'Unsere Leistungen', svc_title1:'Vollständige', svc_title2:'Haarpflege',
+    svc_desc:'Wir bieten ein komplettes Spektrum an Friseurleistungen für Damen, Herren und Kinder.',
+    svc_tag_all:'Für alle', svc_tag_women:'Für Damen', svc_tag_spec:'Speziell',
+    svc_tag_ext:'Verlängerung', svc_tag_wed:'Braut', svc_tag_kids:'Kinder',
+    svc1_n:'Haarschnitt', svc1_d:'Klassische und extravagante Schnitte für Damen, Herren und Kinder. Kostenlose Beratung.',
+    svc2_n:'Haarfärbung', svc2_d:'Professionelles Färben, Strähnchen und Tönen mit Premium-Produkten.',
+    svc3_n:'Dreadlocks & Rasta', svc3_d:'Dreadlocks und Rasta-Zöpfe – unsere Spezialität für Liebhaber des alternativen Stils.',
+    svc4_n:'Haarverlängerung', svc4_d:'Professionelle Haarverlängerung mit Keratin-Bond oder Micro-Ring-Methode.',
+    svc5_n:'Brautfrisur', svc5_d:'Haarstyling und Make-up für Ihren großen Tag. Individuelle Beratung und Probe.',
+    svc6_n:'Kinderhaarschnitt', svc6_d:'Freundliche Umgebung für die Kleinsten. Geduldige Herangehensweise ab 2 Jahren.',
+    from:'ab',
+    hours_eyebrow:'Öffnungszeiten', hours_title1:'Jeden Tag', hours_title2:'für Sie geöffnet',
+    h_mf:'Mo – Fr', h_sa:'Samstag', h_su:'Sonntag', h_note:'📞 Reservierung per Telefon',
+    cnt_eyebrow:'Kontakt & Karte', cnt_title1:'Finden Sie', cnt_title2:'Uns in Holešovice',
+    c_addr:'Adresse', c_phone:'Telefon', c_email:'E-Mail', c_web:'Website', c_hours:'Öffnungszeiten',
+    c_hours_val:'Mo–So: 12:00 – 19:00', c_cta:'Termin Buchen',
+    footer_note:'Alle Rechte vorbehalten'
+  },
+  ru: {
+    nav_home:'Главная', nav_adv:'Преимущества', nav_svc:'Услуги', nav_contact:'Контакт',
+    hero_eyebrow:'Прага · Голешовице',
+    hero_sub:'Салон причёсок для женщин, мужчин и детей. Классические, экстравагантные и ретро-стрижки, наращивание волос, дреды и расты.',
+    hero_cta1:'Позвонить и Записаться', hero_cta2:'Наши Услуги',
+    stat1:'Лет Опыта', stat2:'Рейтинг Google', stat3:'Языка',
+    scroll:'Прокрутить',
+    adv_eyebrow:'Почему мы',
+    adv_title1:'Ваши волосы', adv_title2:'в надёжных руках',
+    adv_desc:'Мы — салон, который любит рок-н-ролл, рокабилли и психобилли. К каждому клиенту подходим индивидуально с энтузиазмом и точностью.',
+    adv1_t:'Профессиональные стрижки', adv1_d:'От классики до ретро и современных экстравагантных стилей. Умеем всё.',
+    adv2_t:'Окрашивание & Мелирование', adv2_d:'Профессиональное окрашивание волос премиальными средствами для здорового цвета.',
+    adv3_t:'Свадьба & Торжества', adv3_d:'Полная подготовка причёски и макияжа для свадеб и особых случаев.',
+    adv4_t:'Награждённый салон', adv4_d:'Победитель конкурса Zlatá Firma — награда за качество и удовлетворённость клиентов.',
+    adv5_t:'4 языка', adv5_d:'Говорим по-чешски, английски, немецки и русски. Рады каждому клиенту.',
+    adv6_t:'Дух рок-н-ролла', adv6_d:'Любим рок, рокабилли и психобилли. Наш салон обладает уникальной атмосферой.',
+    svc_eyebrow:'Наши Услуги', svc_title1:'Полный', svc_title2:'Уход за Волосами',
+    svc_desc:'Предлагаем полный спектр парикмахерских услуг для женщин, мужчин и детей.',
+    svc_tag_all:'Для всех', svc_tag_women:'Для женщин', svc_tag_spec:'Специальные',
+    svc_tag_ext:'Наращивание', svc_tag_wed:'Свадебные', svc_tag_kids:'Дети',
+    svc1_n:'Стрижка', svc1_d:'Классические и экстравагантные стрижки для женщин, мужчин и детей. Бесплатная консультация.',
+    svc2_n:'Окрашивание', svc2_d:'Профессиональное окрашивание, мелирование и тонирование премиальными продуктами.',
+    svc3_n:'Дреды & Расты', svc3_d:'Плетение дредов и рас-копов — наша специализация для любителей альтернативного стиля.',
+    svc4_n:'Наращивание волос', svc4_d:'Профессиональное наращивание волос методом кератинового или микрокольцевого соединения.',
+    svc5_n:'Свадебная причёска', svc5_d:'Оформление причёски и макияж для вашего особого дня. Индивидуальная консультация.',
+    svc6_n:'Детская стрижка', svc6_d:'Уютная атмосфера для самых маленьких. Терпеливый подход с 2 лет.',
+    from:'от',
+    hours_eyebrow:'Часы Работы', hours_title1:'Каждый день', hours_title2:'открыты для вас',
+    h_mf:'Пн – Пт', h_sa:'Суббота', h_su:'Воскресенье', h_note:'📞 Запись по телефону',
+    cnt_eyebrow:'Контакт & Карта', cnt_title1:'Найдите', cnt_title2:'Нас в Голешовице',
+    c_addr:'Адрес', c_phone:'Телефон', c_email:'Эл. почта', c_web:'Сайт', c_hours:'Часы работы',
+    c_hours_val:'Пн–Вс: 12:00 – 19:00', c_cta:'Записаться на Приём',
+    footer_note:'Все права защищены'
+  }
+};
+
+let currentLang = 'cs';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (T[lang] && T[lang][key]) el.textContent = T[lang][key];
+  });
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.remove('active');
+    if (btn.textContent.toLowerCase() === lang) btn.classList.add('active');
+  });
+  document.documentElement.lang = lang;
+}
+
+// ─── LOADER DONE ──────────────────────────────────────────────────────────────
+setTimeout(() => {
+  document.getElementById('loader').style.display = 'none';
+}, 3300);
+</script>
+</body>
+</html>
